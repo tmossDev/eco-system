@@ -6,11 +6,15 @@ KEEP_NAMESPACES="${KEEP_NAMESPACES:-eco-test eco-foundation eco-cicd default kub
 ACTIVE_FEATURE_NAMESPACES="${ACTIVE_FEATURE_NAMESPACES:-}"
 
 if [[ -z "$ACTIVE_FEATURE_NAMESPACES" ]]; then
-  ACTIVE_FEATURE_NAMESPACES="$(git ls-remote --heads origin 'refs/heads/feature/*' \
-    | awk -F/ '{print $NF}' \
-    | grep -E '^[a-z0-9]{1,10}$' \
-    | sort -u \
-    | tr '\n' ' ' || true)"
+  # Abort cleanup if the remote cannot be read; an empty fallback could delete
+  # live namespaces or images during a transient GitHub failure.
+  refs=$(git ls-remote --heads origin 'refs/heads/feature/*')
+  script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  while read -r sha ref; do
+    [[ -n "$ref" ]] || continue
+    namespace=$("$script_dir/feature-namespace.sh" "${ref#refs/heads/}")
+    ACTIVE_FEATURE_NAMESPACES+="$namespace "
+  done <<< "$refs"
 fi
 
 is_listed() {
@@ -41,7 +45,7 @@ for namespace in "${namespaces[@]}"; do
     continue
   fi
 
-  if [[ ! "$namespace" =~ ^[a-z0-9]{1,10}$ ]]; then
+  if [[ ! "$namespace" =~ ^([a-z0-9]{1,10}|f-[a-f0-9]{12})$ ]]; then
     echo "Skipping non-feature-shaped namespace: $namespace"
     continue
   fi

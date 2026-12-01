@@ -315,6 +315,12 @@ jobs:
                   DEPLOY_ORDER_MANAGEMENT=true
                   DEPLOY_ONLINE_STOREFRONT=true
                   DEPLOY_STORYBOOK=true
+                  # A manual full deployment must build images even on a fresh registry.
+                  BUILD_USER_MANAGEMENT=true
+                  BUILD_PRODUCT_MANAGEMENT=true
+                  BUILD_ORDER_MANAGEMENT=true
+                  BUILD_ONLINE_STOREFRONT=true
+                  BUILD_STORYBOOK=true
                   ;;
                 *)
                   echo "Unknown application deploy scope: $APPLICATION_DEPLOY_SCOPE" >&2
@@ -735,7 +741,7 @@ jobs:
           docker_port="$(kubectl get svc nexus -n "$CI_CD_NAMESPACE" -o jsonpath='{.spec.ports[?(@.name=="docker")].port}')"
           cluster_ip="$(kubectl get svc nexus -n "$CI_CD_NAMESPACE" -o jsonpath='{.spec.clusterIP}')"
           push_port="${NEXUS_DOCKER_PUSH_PORT:-${NEXUS_DOCKER_NODE_PORT:-30500}}"
-          pull_registry="${NEXUS_DOCKER_PULL_REGISTRY:-$cluster_ip:$docker_port}"
+          pull_registry="${NEXUS_DOCKER_PULL_REGISTRY:-${NEXUS_DOCKER_REGISTRY:-$cluster_ip:$docker_port}}"
           push_registry="${NEXUS_DOCKER_PUSH_REGISTRY:-127.0.0.1:$push_port}"
 
           echo "NEXUS_DOCKER_PULL_REGISTRY=$pull_registry" >> "$GITHUB_ENV"
@@ -1024,6 +1030,11 @@ jobs:
           if [[ "${{ needs.prepare.outputs.build_storybook }}" == "true" ]]; then
             artifacts+=(storybook)
           fi
+          for artifact in "${artifacts[@]}"; do
+            if [[ "$artifact" != "storybook" ]]; then
+              pnpm --filter "$artifact" test --watch=false
+            fi
+          done
           .github/workflows/scripts/frontend-build-artifacts.sh "${artifacts[@]}"
 
       - name: Upload frontend artifacts
@@ -1064,7 +1075,9 @@ jobs:
           BUILD_PRODUCT_MANAGEMENT: ${{ needs.prepare.outputs.build_product_management }}
           BUILD_ORDER_MANAGEMENT: ${{ needs.prepare.outputs.build_order_management }}
           BUILD_ONLINE_STOREFRONT: ${{ needs.prepare.outputs.build_online_storefront }}
-        run: .github/workflows/scripts/build-backend-binaries.sh
+        run: |
+          go test ./...
+          .github/workflows/scripts/build-backend-binaries.sh
 
       - name: Upload backend binaries
         uses: actions/upload-artifact@v7.0.2

@@ -56,6 +56,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Test feature namespace mapping
+        run: python3 .github/workflows/tests/test_feature_namespace.py
+
       - name: Set up Node.js for Nx
         uses: actions/setup-node@v7.1.0
         with:
@@ -215,13 +218,7 @@ jobs:
           BUILD_STORYBOOK="${{ steps.detect_application.outputs.storybook_changed }}"
 
           if [[ "$DEPLOYMENT_MODE" == "feature-changed" || "$DEPLOYMENT_MODE" == "feature-full" ]]; then
-            HEAD_REF="${{ github.head_ref }}"
-            if [[ ! "$HEAD_REF" =~ ^feature/[a-z0-9]{1,10}$ ]]; then
-              echo "Feature deploy branches must match feature/<1-10 lowercase alphanumeric chars>. Received: $HEAD_REF" >&2
-              exit 1
-            fi
-
-            NAMESPACE="${HEAD_REF#feature/}"
+            NAMESPACE="$(.github/workflows/scripts/feature-namespace.sh "$GITHUB_HEAD_REF")"
             DEPLOY_APPLICATION=true
             DEPLOY_CI_CD=false
 
@@ -872,18 +869,7 @@ jobs:
       - name: Create foundation namespace
         shell: bash
         run: |
-          if ! kubectl create namespace "$FOUNDATION_NAMESPACE" 2>namespace-error.log; then
-            if grep -q "AlreadyExists" namespace-error.log; then
-              echo "Namespace $FOUNDATION_NAMESPACE already exists"
-            else
-              cat namespace-error.log >&2
-              exit 1
-            fi
-          fi
-          kubectl label namespace "$FOUNDATION_NAMESPACE" \
-            eco-system-managed-by=github-actions \
-            eco-system-deployment=feature \
-            --overwrite
+          .github/workflows/scripts/ensure-feature-namespace.sh "$FOUNDATION_NAMESPACE" "$GITHUB_HEAD_REF"
 
       - name: Create Nexus image pull secret
         shell: bash
@@ -1300,18 +1286,7 @@ jobs:
       - name: Create application namespace
         shell: bash
         run: |
-          if ! kubectl create namespace "$NAMESPACE" 2>namespace-error.log; then
-            if grep -q "AlreadyExists" namespace-error.log; then
-              echo "Namespace $NAMESPACE already exists"
-            else
-              cat namespace-error.log >&2
-              exit 1
-            fi
-          fi
-          kubectl label namespace "$NAMESPACE" \
-            eco-system-managed-by=github-actions \
-            eco-system-deployment=feature \
-            --overwrite
+          .github/workflows/scripts/ensure-feature-namespace.sh "$NAMESPACE" "$GITHUB_HEAD_REF"
 
       - name: Create ingress TLS secret
         shell: bash

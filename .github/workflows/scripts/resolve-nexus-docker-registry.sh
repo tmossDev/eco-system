@@ -5,7 +5,7 @@ mode="${1:-pull}"
 
 docker_port="$(kubectl get svc nexus -n "$CI_CD_NAMESPACE" -o jsonpath='{.spec.ports[?(@.name=="docker")].port}')"
 cluster_ip="$(kubectl get svc nexus -n "$CI_CD_NAMESPACE" -o jsonpath='{.spec.clusterIP}')"
-pull_registry="${NEXUS_DOCKER_PULL_REGISTRY:-$cluster_ip:$docker_port}"
+pull_registry="${NEXUS_DOCKER_PULL_REGISTRY:-${NEXUS_DOCKER_REGISTRY:-$cluster_ip:$docker_port}}"
 
 echo "NEXUS_DOCKER_PULL_REGISTRY=$pull_registry" >> "$GITHUB_ENV"
 

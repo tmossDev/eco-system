@@ -107,9 +107,9 @@ The deployment is split into two layers:
 - `foundation` deploys Postgres and Liquibase into `eco-foundation`.
 - `application` deploys user services, admin web app and the design-system Storybook into an application namespace.
 
-Feature deployments use a namespace derived from the branch name. Branches must
-match `feature/<10 lowercase alphanumeric chars>`, for example
-`feature/abc123def4`, and the namespace becomes `abc123def4`.
+Feature deployments use a namespace derived from a `feature/` branch name.
+The script `.github/workflows/scripts/feature-namespace.sh feature/my-description`
+prints the namespace; short alphanumeric suffixes keep their existing namespaces.
 
 ### Prerequisites
 
@@ -155,10 +155,10 @@ export USER_SERVICE_HOST="${NAMESPACE}.user-service.${BASE_DOMAIN:-com}"
 export STORYBOOK_HOST="${NAMESPACE}.storybook.${BASE_DOMAIN:-com}"
 ```
 
-For a feature namespace, override `NAMESPACE` with the branch suffix:
+For a feature namespace, use the mapping script:
 
 ```sh
-export NAMESPACE=abc123def4
+export NAMESPACE="$(.github/workflows/scripts/feature-namespace.sh feature/my-description)"
 ```
 
 Set database passwords before deploying:
@@ -577,9 +577,9 @@ application
 all
 ```
 
-Pull request feature deploys only deploy the application layer and require a
-source branch named `feature/<10 lowercase alphanumeric chars>`. That suffix
-becomes the namespace and ingress prefix.
+Changed-feature pull request deploys use a `feature/` source branch and a
+namespace derived by the feature namespace script. Full-feature deployments can
+also deploy an isolated foundation.
 
 The deploy order is:
 

@@ -26,11 +26,15 @@ if [[ ! "$KEEP_FEATURE_IMAGES" =~ ^[0-9]+$ || ! "$KEEP_MAIN_IMAGES" =~ ^[0-9]+$ 
 fi
 
 if [[ -z "$ACTIVE_FEATURE_NAMESPACES" ]]; then
-  ACTIVE_FEATURE_NAMESPACES="$(git ls-remote --heads origin 'refs/heads/feature/*' \
-    | awk -F/ '{print $NF}' \
-    | grep -E '^[a-z0-9]{1,10}$' \
-    | sort -u \
-    | tr '\n' ' ' || true)"
+  # Abort cleanup if the remote cannot be read; an empty fallback could delete
+  # live namespaces or images during a transient GitHub failure.
+  refs=$(git ls-remote --heads origin 'refs/heads/feature/*')
+  script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  while read -r sha ref; do
+    [[ -n "$ref" ]] || continue
+    namespace=$("$script_dir/feature-namespace.sh" "${ref#refs/heads/}")
+    ACTIVE_FEATURE_NAMESPACES+="$namespace "
+  done <<< "$refs"
 fi
 
 is_active_feature() {
@@ -128,7 +132,7 @@ for image in $IMAGES; do
       continue
     fi
 
-    if [[ "$tag" =~ ^feature-([a-z0-9]{1,10})-([0-9a-f]{40})$ ]]; then
+    if [[ "$tag" =~ ^feature-([a-z0-9]{1,10}|f-[a-f0-9]{12})-([0-9a-f]{40})$ ]]; then
       feature_namespace="${BASH_REMATCH[1]}"
       if is_active_feature "$feature_namespace"; then
         active_feature_tags["$feature_namespace"]+="$tag "
