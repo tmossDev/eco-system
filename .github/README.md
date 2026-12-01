@@ -10,7 +10,7 @@ This directory keeps the deployment workflows focused around the three ways the 
 | `deploy-feature-changed.yml` | Pull request | Build and deploy changed use-cases into the feature namespace, reusing stable dependencies from `eco-test`. |
 | `deploy-feature-full.yml` | Pull request with `deploy:full-feature` label | Deploy feature foundation plus all application use-cases. |
 
-Feature branches must match `feature/<1-10 lowercase alphanumeric chars>`. The namespace is the suffix after `feature/`.
+Feature branches must start with `feature/`. Short alphanumeric suffixes keep their existing namespaces; descriptive names use a stable hash. Resolve a branch with `.github/workflows/scripts/feature-namespace.sh feature/my-description`. Existing namespaces are checked for ownership before use.
 
 ## Build vs Deploy
 

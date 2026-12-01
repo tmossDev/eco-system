@@ -1,5 +1,5 @@
 # Shell-compatible environment values consumed by .github/workflows/deploy.yml.
-# Feature pull requests must use feature/<10 lowercase alphanumeric chars>; that suffix becomes the namespace.
+# Feature pull requests use feature/ branches and a deterministic namespace mapping.
 
 ENVIRONMENT_NAME=hp-prodesk-homelab
 K3D_CLUSTER=

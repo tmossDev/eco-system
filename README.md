@@ -148,9 +148,10 @@ By default, `eco-test` is the main application namespace:
 DEFAULT_APPLICATION_NAMESPACE=eco-test
 ```
 
-Feature pull requests use a namespace derived from the branch name. Branches
-must match `feature/<10 lowercase alphanumeric chars>`, and that suffix becomes
-the namespace.
+Feature pull requests use a namespace derived from the `feature/` branch name.
+Existing short alphanumeric names keep their suffix as the namespace; descriptive
+names use a stable, collision-checked hash. Print the mapping with
+`.github/workflows/scripts/feature-namespace.sh feature/my-description`.
 
 ### Local ingress HTTPS
 
