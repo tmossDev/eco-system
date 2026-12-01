@@ -137,8 +137,8 @@ enable_ingress_tls() {
     return
   fi
 
-  echo "Enabling TLS on ingresses in namespace $NAMESPACE with secret $INGRESS_TLS_SECRET_NAME"
-  mapfile -t ingress_names < <(kubectl get ingress -n "$NAMESPACE" -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}')
+  echo "Enabling TLS on Eco System ingresses in namespace $NAMESPACE with secret $INGRESS_TLS_SECRET_NAME"
+  mapfile -t ingress_names < <(kubectl get ingress -n "$NAMESPACE" -l 'app.kubernetes.io/instance in (shared-components,user-management,product-management,order-management,online-storefront)' -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}')
 
   for ingress_name in "${ingress_names[@]}"; do
     mapfile -t ingress_hosts < <(
@@ -175,6 +175,7 @@ deploy_foundation() {
   echo "Deploying foundation to namespace $FOUNDATION_NAMESPACE"
   helm dependency build foundation/postgres/deployment
   helm dependency build foundation/liquibase/deployment
+  helm dependency build foundation/minio/deployment
   helm dependency build foundation/deployment
 
   create_namespace "$FOUNDATION_NAMESPACE"
@@ -260,6 +261,7 @@ deploy_application() {
 
   helm upgrade --install shared-components shared-components/deployment \
     --namespace "$NAMESPACE" \
+    --wait --timeout 10m \
     --set storybook.app.image.repository="$IMAGE_PREFIX/storybook" \
     --set storybook.app.image.tag="$IMAGE_TAG" \
     --set storybook.app.image.pullPolicy=Never \
@@ -271,6 +273,7 @@ deploy_application() {
 
   helm upgrade --install user-management user-management/deployment \
     --namespace "$NAMESPACE" \
+    --wait --timeout 10m \
     --set user-service.app.image.repository="$IMAGE_PREFIX/user-service" \
     --set user-service.app.image.tag="$IMAGE_TAG" \
     --set user-service.app.image.pullPolicy=Never \
@@ -344,10 +347,11 @@ deploy_application() {
     --set adminWebAppApiIngress.serviceName=user-gateway \
     --set adminWebAppApiIngress.servicePortName=http
 
-  printf '{"BACKEND_API_URL":"%s","ENABLE_MOCK_API":false}\n' "http://${PRODUCT_SERVICE_INTERNAL_URL:-product-service:8080}" > product-runtime-config.json
+  printf '{"BACKEND_API_URL":"","ENABLE_MOCK_API":false}\n' > product-runtime-config.json
 
   helm upgrade --install product-management product-management/deployment \
     --namespace "$NAMESPACE" \
+    --wait --timeout 10m \
     --set product-service.app.image.repository="$IMAGE_PREFIX/product-service" \
     --set product-service.app.image.tag="$IMAGE_TAG" \
     --set product-service.app.image.pullPolicy=Never \
@@ -406,6 +410,7 @@ deploy_application() {
 
   helm upgrade --install order-management order-management/deployment \
     --namespace "$NAMESPACE" \
+    --wait --timeout 10m \
     --set order-service.app.image.repository="$IMAGE_PREFIX/order-service" \
     --set order-service.app.image.tag="$IMAGE_TAG" \
     --set order-service.app.image.pullPolicy=Never \
@@ -461,6 +466,7 @@ deploy_application() {
 
   helm upgrade --install online-storefront online-storefront/deployment \
     --namespace "$NAMESPACE" \
+    --wait --timeout 10m \
     --set cart-gateway.app.image.repository="$IMAGE_PREFIX/cart-gateway" \
     --set cart-gateway.app.image.tag="$IMAGE_TAG" \
     --set cart-gateway.app.image.pullPolicy=Never \

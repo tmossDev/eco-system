@@ -2,13 +2,13 @@
 # Feature pull requests must use feature/<10 lowercase alphanumeric chars>; that suffix becomes the namespace.
 
 ENVIRONMENT_NAME=hp-prodesk-homelab
-K3D_CLUSTER=eco-cluster
+K3D_CLUSTER=
 CI_CD_NAMESPACE=eco-cicd
 FOUNDATION_NAMESPACE=eco-foundation
 DEFAULT_APPLICATION_NAMESPACE=eco-test
 # Nexus Docker registry address used by both the GitHub runner and all Kubernetes nodes.
 # Use a node-reachable IP/DNS name for multi-node clusters; do not use 127.0.0.1.
-NEXUS_DOCKER_REGISTRY=172.18.0.4:30500
+NEXUS_DOCKER_REGISTRY=192.168.178.125:30500
 NEXUS_HTTP_NODE_PORT=31328
 NEXUS_DOCKER_NODE_PORT=30500
 IMAGE_NAMESPACE=eco-system
