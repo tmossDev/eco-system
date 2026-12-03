@@ -318,7 +318,7 @@ overrides:
   undici@7: 7.30.2
   uuid: 11.1.1
   webpack-dev-server: 5.2.7
-  websocket-driver: 0.8.1
+  websocket-driver: 0.8.2
   terser: 5.51.4
   ws: 8.23.0
   browserslist: 4.29.6
@@ -7086,8 +7086,8 @@ packages:
       webpack-cli:
         optional: true
 
-  websocket-driver@0.8.1:
-    resolution: {integrity: sha512-Pp2Dio/XE6xCI5if9noFTRpnFsHI6g/bC2IPzKWWtjHodk9v8v8xOHE/XQl64fLiNuJlDSK7gsFdVB+W08Z7Zw==}
+  websocket-driver@0.8.2:
+    resolution: {integrity: sha512-ibgpDbtuNYeh1AAm5iJvtGDMKMFGytmQ5wT7Ti6idUI/qbuITYxkyrHVEYNpl58VBbjvlGz3eNFKStiuZGuLNg==}
     engines: {node: '>=0.10.0'}
 
   websocket-extensions@0.2.0:
@@ -11095,7 +11095,7 @@ snapshots:
 
   faye-websocket@0.11.4:
     dependencies:
-      websocket-driver: 0.8.1
+      websocket-driver: 0.8.2
 
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
@@ -12995,7 +12995,7 @@ snapshots:
     dependencies:
       faye-websocket: 0.11.4
       uuid: 11.1.1
-      websocket-driver: 0.8.1
+      websocket-driver: 0.8.2
 
   source-map-js@1.2.4: {}
 
@@ -13569,7 +13569,7 @@ snapshots:
       - svgo
       - uglify-js
 
-  websocket-driver@0.8.1:
+  websocket-driver@0.8.2:
     dependencies:
       http-parser-js: 0.5.10
       safe-buffer: 5.2.1
