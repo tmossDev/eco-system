@@ -1,0 +1,12 @@
+dependencies:
+- name: order-service
+  repository: file://../../../capabilities/order-management/application/order-service/deployment
+  version: 0.1.0
+- name: order-gateway
+  repository: file://../../../capabilities/order-management/presentation/order-gateway/deployment
+  version: 0.1.0
+- name: order-admin-web-app
+  repository: file://../../../capabilities/order-management/presentation/order-admin-web-app/deployment
+  version: 0.1.0
+digest: sha256:2585e341e906731542d821a382084ddb44ce8da197731e8340de6f0ca1fa65ff
+generated: "2026-12-03T18:33:16.463865008+01:00"

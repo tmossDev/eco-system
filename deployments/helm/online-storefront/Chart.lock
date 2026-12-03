@@ -1,0 +1,12 @@
+dependencies:
+- name: cart-gateway
+  repository: file://../../../capabilities/online-storefront/presentation/cart-gateway/deployment
+  version: 0.1.0
+- name: storefront-gateway
+  repository: file://../../../capabilities/online-storefront/presentation/storefront-gateway/deployment
+  version: 0.1.0
+- name: storefront-web-app
+  repository: file://../../../capabilities/online-storefront/presentation/storefront-web-app/deployment
+  version: 0.1.0
+digest: sha256:6eb753d3fb8302e7330effa96d1663dc004ed6f0a277243828e576a2b606a3e7
+generated: "2026-12-03T18:33:16.439584454+01:00"

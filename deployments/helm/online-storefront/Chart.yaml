@@ -1,0 +1,16 @@
+apiVersion: v2
+name: online-storefront
+description: Online storefront deployment
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: cart-gateway
+    version: 0.1.0
+    repository: file://../../../capabilities/online-storefront/presentation/cart-gateway/deployment
+  - name: storefront-gateway
+    version: 0.1.0
+    repository: file://../../../capabilities/online-storefront/presentation/storefront-gateway/deployment
+  - name: storefront-web-app
+    version: 0.1.0
+    repository: file://../../../capabilities/online-storefront/presentation/storefront-web-app/deployment

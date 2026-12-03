@@ -11,21 +11,21 @@ node_modules
 **/dist
 **/storybook-static
 
-!user-management/frontend/app/admin-web-app/dist
-!user-management/frontend/app/admin-web-app/dist/**
-!user-management/frontend/app/admin-web-app/storybook-static
-!user-management/frontend/app/admin-web-app/storybook-static/**
-!product-management/frontend/app/product-admin-web-app/dist
-!product-management/frontend/app/product-admin-web-app/dist/**
-!product-management/frontend/app/product-admin-web-app/storybook-static
-!product-management/frontend/app/product-admin-web-app/storybook-static/**
-!order-management/frontend/app/order-admin-web-app/dist
-!order-management/frontend/app/order-admin-web-app/dist/**
-!order-management/frontend/app/order-admin-web-app/storybook-static
-!order-management/frontend/app/order-admin-web-app/storybook-static/**
-!online-storefront/frontend/app/storefront-web-app/dist
-!online-storefront/frontend/app/storefront-web-app/dist/**
-!shared-components/frontend/app/storybook/storybook-static
-!shared-components/frontend/app/storybook/storybook-static/**
+!capabilities/user-management/presentation/admin-web-app/dist
+!capabilities/user-management/presentation/admin-web-app/dist/**
+!capabilities/user-management/presentation/admin-web-app/storybook-static
+!capabilities/user-management/presentation/admin-web-app/storybook-static/**
+!capabilities/product-management/presentation/product-admin-web-app/dist
+!capabilities/product-management/presentation/product-admin-web-app/dist/**
+!capabilities/product-management/presentation/product-admin-web-app/storybook-static
+!capabilities/product-management/presentation/product-admin-web-app/storybook-static/**
+!capabilities/order-management/presentation/order-admin-web-app/dist
+!capabilities/order-management/presentation/order-admin-web-app/dist/**
+!capabilities/order-management/presentation/order-admin-web-app/storybook-static
+!capabilities/order-management/presentation/order-admin-web-app/storybook-static/**
+!capabilities/online-storefront/presentation/storefront-web-app/dist
+!capabilities/online-storefront/presentation/storefront-web-app/dist/**
+!shared/frontend/app/storybook/storybook-static
+!shared/frontend/app/storybook/storybook-static/**
 
 **/deployment/charts/*.tgz

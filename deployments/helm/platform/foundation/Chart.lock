@@ -1,0 +1,12 @@
+dependencies:
+- name: postgres
+  repository: file://../../../../platform/foundation/postgres/deployment
+  version: 0.1.0
+- name: liquibase
+  repository: file://../../../../platform/foundation/liquibase/deployment
+  version: 0.1.1
+- name: minio
+  repository: file://../../../../platform/foundation/minio/deployment
+  version: 0.1.0
+digest: sha256:a87fc556d9ee068d7a279c299ea5978305bed521ec6a9b25d9452e666a24cae3
+generated: "2026-12-03T18:33:16.50114044+01:00"

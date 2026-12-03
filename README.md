@@ -1,12 +1,14 @@
 # Eco System
 
-Eco System is a monorepo for a simple online store platform. It includes a
-customer storefront plus administration apps for users, products, orders, and
-shared UI components.
+Eco System is a capability-first monorepo for a simple online store platform.
+It includes a customer storefront plus administration applications for users,
+products, and orders.
 
-The project is organized as several business domains that share a common
-deployment model. Backend services are written in Go, frontend applications are
-Angular apps managed with pnpm, and Kubernetes releases are packaged with Helm.
+Each business capability owns its domain and application code. Reusable
+technical code lives in `shared/`, cluster dependencies live in `platform/`,
+and Helm release definitions live in `deployments/`. Backend services are
+written in Go, frontend applications are Angular apps managed with pnpm, and
+Kubernetes releases are packaged with Helm.
 
 See [CHANGELOG.md](CHANGELOG.md) for the project change log. The previous
 detailed deployment README has been preserved at
@@ -24,34 +26,47 @@ The deployed system is a small store platform:
   product admin web app for catalog and promotion management.
 - `order-management` provides order-service, order-gateway, and the order admin
   web app for order lifecycle and fulfillment workflows.
-- `shared-components` provides the Angular design system packages and Storybook.
-- `foundation` provides the shared database, migrations, and object storage.
-- `ci-cd` provides Nexus Repository Manager for container images built by the
-  GitHub Actions pipeline.
+- `shared` provides reusable Go packages, Angular libraries, and Storybook.
+- `platform/foundation` provides the shared database, migrations, and object
+  storage.
+- `platform/ci-cd` provides Nexus Repository Manager for container images built
+  by the GitHub Actions pipeline.
 
 ## Repository Structure
 
 ```text
 .
-|-- ci-cd/                  # Nexus and CI/CD infrastructure Helm charts
-|-- config/                 # Shell-compatible environment files for deploys
-|-- deployment/charts/app/  # Shared reusable Helm app chart
-|-- docs/repo/              # Archived detailed operational README
-|-- foundation/             # Postgres, Liquibase, MinIO, database migrations
-|-- online-storefront/      # Storefront frontend and storefront/cart backends
-|-- order-management/       # Order admin frontend and order backends
-|-- product-management/     # Product admin frontend and product backends
-|-- shared-components/      # Shared Go packages, Angular design system, Storybook
-`-- user-management/        # User admin frontend and user backends
+├── capabilities/
+│   ├── user-management/
+│   │   ├── presentation/       # gateways and web applications
+│   │   ├── application/        # deployable use-case services
+│   │   ├── domain/              # business models, policies, and ports
+│   │   ├── infrastructure/      # persistence adapters
+│   │   └── tests/               # capability-level test notes and checks
+│   ├── product-management/
+│   ├── order-management/
+│   └── online-storefront/
+├── shared/
+│   ├── backend/                 # reusable Go libraries and API contracts
+│   └── frontend/                # Angular libraries and Storybook
+├── platform/
+│   ├── foundation/              # Postgres, Liquibase, and MinIO
+│   └── ci-cd/                   # Nexus and CI/CD support
+├── deployments/
+│   ├── charts/app/              # shared reusable Helm chart
+│   └── helm/                    # capability and platform release charts
+├── docs/architecture/           # architecture conventions and decisions
+└── scripts/                     # local validation and repository tooling
 ```
 
-Most domains follow the same shape:
+The architectural layers have one direction of dependency:
 
-- `backend/app/*` contains deployable Go services or gateways.
-- `frontend/app/*` contains deployable Angular applications.
-- `deployment/` contains umbrella Helm charts for the domain.
-- Each deployable app has its own nested `deployment/` chart that depends on the
-  shared `deployment/charts/app` chart.
+`presentation → application → domain ← infrastructure`
+
+Capabilities may consume explicit contracts from `shared/`, but they do not
+import another capability's internal domain or persistence packages. The
+`check:architecture` script documents and verifies the most important boundary
+rules.
 
 ## Technology
 
@@ -236,10 +251,16 @@ Build all frontend workspace packages:
 pnpm -r build
 ```
 
-Run Go tests:
+Run all Go and frontend tests:
 
 ```sh
-go test ./...
+corepack pnpm test
+```
+
+Validate the repository boundaries without running the test suites:
+
+```sh
+corepack pnpm check:architecture
 ```
 
 For detailed historical Helm rendering and manual deployment notes, see

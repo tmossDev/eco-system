@@ -1,0 +1,6 @@
+dependencies:
+- name: storybook
+  repository: file://../../../shared/frontend/app/storybook/deployment
+  version: 0.1.0
+digest: sha256:8d19c1f36cd1749d5b0d6c725552bfe0dd3f41d5049ceaf45bd147ad61515b22
+generated: "2026-12-03T18:33:16.540481728+01:00"

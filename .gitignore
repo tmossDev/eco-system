@@ -6,7 +6,8 @@ node_modules
 build/
 **/dist/
 **/.angular/
+**/storybook-static/
 runtime-config.json
-**/deployment/charts/*.tgz
+**/charts/*.tgz
 .frontend-artifacts/
 .local/

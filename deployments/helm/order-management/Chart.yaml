@@ -1,0 +1,16 @@
+apiVersion: v2
+name: order-management
+description: Order management deployment chart
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: order-service
+    version: 0.1.0
+    repository: file://../../../capabilities/order-management/application/order-service/deployment
+  - name: order-gateway
+    version: 0.1.0
+    repository: file://../../../capabilities/order-management/presentation/order-gateway/deployment
+  - name: order-admin-web-app
+    version: 0.1.0
+    repository: file://../../../capabilities/order-management/presentation/order-admin-web-app/deployment

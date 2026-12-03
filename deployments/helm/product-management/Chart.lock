@@ -1,0 +1,12 @@
+dependencies:
+- name: product-service
+  repository: file://../../../capabilities/product-management/application/product-service/deployment
+  version: 0.1.1
+- name: product-gateway
+  repository: file://../../../capabilities/product-management/presentation/product-gateway/deployment
+  version: 0.1.1
+- name: product-admin-web-app
+  repository: file://../../../capabilities/product-management/presentation/product-admin-web-app/deployment
+  version: 0.1.0
+digest: sha256:e8ed3bac3d135ea6f27bae065dcc4b177f1f6eb47cf1b1a09b2508d9385c35bb
+generated: "2026-12-03T18:33:16.521615474+01:00"

@@ -1,11 +1,11 @@
 packages:
-  - "user-management/frontend/app/*"
-  - "product-management/frontend/app/*"
-  - "order-management/frontend/app/*"
-  - "online-storefront/frontend/app/*"
-  - "shared-components/frontend/package/*"
-  - "shared-components/frontend/package/design-system/ds/*"
-  - "shared-components/frontend/app/*"
+  - "capabilities/user-management/presentation/*"
+  - "capabilities/product-management/presentation/*"
+  - "capabilities/order-management/presentation/*"
+  - "capabilities/online-storefront/presentation/*"
+  - "shared/frontend/package/*"
+  - "shared/frontend/package/design-system/ds/*"
+  - "shared/frontend/app/*"
 
 allowBuilds:
   "@parcel/watcher": true

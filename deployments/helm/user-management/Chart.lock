@@ -1,0 +1,12 @@
+dependencies:
+- name: user-service
+  repository: file://../../../capabilities/user-management/application/user-service/deployment
+  version: 0.1.1
+- name: user-gateway
+  repository: file://../../../capabilities/user-management/presentation/user-gateway/deployment
+  version: 0.1.1
+- name: admin-web-app
+  repository: file://../../../capabilities/user-management/presentation/admin-web-app/deployment
+  version: 0.1.0
+digest: sha256:b8ec0209d9b796be78e26c9ceb0ea2f6a3adee5275b501a15c5bcff0d7ee0455
+generated: "2026-12-03T18:33:16.55996127+01:00"

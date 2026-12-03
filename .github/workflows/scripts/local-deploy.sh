@@ -167,20 +167,20 @@ enable_ingress_tls() {
 
 build_liquibase_image() {
   echo "Building Liquibase image $IMAGE_PREFIX/liquibase:$IMAGE_TAG"
-  docker build -f foundation/liquibase/dockerfile -t "$IMAGE_PREFIX/liquibase:$IMAGE_TAG" foundation/liquibase
+  docker build -f platform/foundation/liquibase/dockerfile -t "$IMAGE_PREFIX/liquibase:$IMAGE_TAG" platform/foundation/liquibase
   import_image "$IMAGE_PREFIX/liquibase:$IMAGE_TAG"
 }
 
 deploy_foundation() {
   echo "Deploying foundation to namespace $FOUNDATION_NAMESPACE"
-  helm dependency build foundation/postgres/deployment
-  helm dependency build foundation/liquibase/deployment
-  helm dependency build foundation/minio/deployment
-  helm dependency build foundation/deployment
+  helm dependency build platform/foundation/postgres/deployment
+  helm dependency build platform/foundation/liquibase/deployment
+  helm dependency build platform/foundation/minio/deployment
+  helm dependency build deployments/helm/platform/foundation
 
   create_namespace "$FOUNDATION_NAMESPACE"
 
-  helm upgrade --install foundation foundation/deployment \
+  helm upgrade --install foundation deployments/helm/platform/foundation \
     --namespace "$FOUNDATION_NAMESPACE" \
     --wait --wait-for-jobs \
     --set postgres.app.env.POSTGRES_DB="${POSTGRES_DB:-ecoDB}" \
@@ -206,11 +206,11 @@ build_application_images() {
   docker build -f dockerfile --build-arg APP_NAME=order-gateway -t "$IMAGE_PREFIX/order-gateway:$IMAGE_TAG" .
   docker build -f dockerfile --build-arg APP_NAME=cart-gateway -t "$IMAGE_PREFIX/cart-gateway:$IMAGE_TAG" .
   docker build -f dockerfile --build-arg APP_NAME=storefront-gateway -t "$IMAGE_PREFIX/storefront-gateway:$IMAGE_TAG" .
-  docker build -f user-management/frontend/app/admin-web-app/Dockerfile -t "$IMAGE_PREFIX/admin-web-app:$IMAGE_TAG" .
-  docker build -f product-management/frontend/app/product-admin-web-app/Dockerfile -t "$IMAGE_PREFIX/product-admin-web-app:$IMAGE_TAG" .
-  docker build -f order-management/frontend/app/order-admin-web-app/Dockerfile -t "$IMAGE_PREFIX/order-admin-web-app:$IMAGE_TAG" .
-  docker build -f online-storefront/frontend/app/storefront-web-app/Dockerfile -t "$IMAGE_PREFIX/storefront-web-app:$IMAGE_TAG" .
-  docker build -f shared-components/frontend/app/storybook/Dockerfile -t "$IMAGE_PREFIX/storybook:$IMAGE_TAG" .
+  docker build -f capabilities/user-management/presentation/admin-web-app/Dockerfile -t "$IMAGE_PREFIX/admin-web-app:$IMAGE_TAG" .
+  docker build -f capabilities/product-management/presentation/product-admin-web-app/Dockerfile -t "$IMAGE_PREFIX/product-admin-web-app:$IMAGE_TAG" .
+  docker build -f capabilities/order-management/presentation/order-admin-web-app/Dockerfile -t "$IMAGE_PREFIX/order-admin-web-app:$IMAGE_TAG" .
+  docker build -f capabilities/online-storefront/presentation/storefront-web-app/Dockerfile -t "$IMAGE_PREFIX/storefront-web-app:$IMAGE_TAG" .
+  docker build -f shared/frontend/app/storybook/Dockerfile -t "$IMAGE_PREFIX/storybook:$IMAGE_TAG" .
 
   import_image "$IMAGE_PREFIX/user-service:$IMAGE_TAG"
   import_image "$IMAGE_PREFIX/user-gateway:$IMAGE_TAG"
@@ -229,24 +229,24 @@ build_application_images() {
 
 deploy_application() {
   echo "Deploying application to namespace $NAMESPACE"
-  helm dependency build shared-components/frontend/app/storybook/deployment
-  helm dependency build user-management/backend/app/user-service/deployment
-  helm dependency build user-management/backend/app/user-gateway/deployment
-  helm dependency build user-management/frontend/app/admin-web-app/deployment
-  helm dependency build product-management/backend/app/product-service/deployment
-  helm dependency build product-management/backend/app/product-gateway/deployment
-  helm dependency build product-management/frontend/app/product-admin-web-app/deployment
-  helm dependency build order-management/backend/app/order-service/deployment
-  helm dependency build order-management/backend/app/order-gateway/deployment
-  helm dependency build order-management/frontend/app/order-admin-web-app/deployment
-  helm dependency build online-storefront/backend/app/cart-gateway/deployment
-  helm dependency build online-storefront/backend/app/storefront-gateway/deployment
-  helm dependency build online-storefront/frontend/app/storefront-web-app/deployment
-  helm dependency build shared-components/deployment
-  helm dependency build user-management/deployment
-  helm dependency build product-management/deployment
-  helm dependency build order-management/deployment
-  helm dependency build online-storefront/deployment
+  helm dependency build shared/frontend/app/storybook/deployment
+  helm dependency build capabilities/user-management/application/user-service/deployment
+  helm dependency build capabilities/user-management/presentation/user-gateway/deployment
+  helm dependency build capabilities/user-management/presentation/admin-web-app/deployment
+  helm dependency build capabilities/product-management/application/product-service/deployment
+  helm dependency build capabilities/product-management/presentation/product-gateway/deployment
+  helm dependency build capabilities/product-management/presentation/product-admin-web-app/deployment
+  helm dependency build capabilities/order-management/application/order-service/deployment
+  helm dependency build capabilities/order-management/presentation/order-gateway/deployment
+  helm dependency build capabilities/order-management/presentation/order-admin-web-app/deployment
+  helm dependency build capabilities/online-storefront/presentation/cart-gateway/deployment
+  helm dependency build capabilities/online-storefront/presentation/storefront-gateway/deployment
+  helm dependency build capabilities/online-storefront/presentation/storefront-web-app/deployment
+  helm dependency build deployments/helm/shared
+  helm dependency build deployments/helm/user-management
+  helm dependency build deployments/helm/product-management
+  helm dependency build deployments/helm/order-management
+  helm dependency build deployments/helm/online-storefront
 
   create_namespace "$NAMESPACE"
 
@@ -259,7 +259,7 @@ deploy_application() {
 
   printf '{"BACKEND_API_URL":"","ENABLE_MOCK_API":false}\n' > runtime-config.json
 
-  helm upgrade --install shared-components shared-components/deployment \
+  helm upgrade --install shared-components deployments/helm/shared \
     --namespace "$NAMESPACE" \
     --wait --timeout 10m \
     --set storybook.app.image.repository="$IMAGE_PREFIX/storybook" \
@@ -271,7 +271,7 @@ deploy_application() {
     --set storybook.app.ingress.hosts[0].paths[0].path=/ \
     --set storybook.app.ingress.hosts[0].paths[0].pathType=Prefix
 
-  helm upgrade --install user-management user-management/deployment \
+  helm upgrade --install user-management deployments/helm/user-management \
     --namespace "$NAMESPACE" \
     --wait --timeout 10m \
     --set user-service.app.image.repository="$IMAGE_PREFIX/user-service" \
@@ -349,7 +349,7 @@ deploy_application() {
 
   printf '{"BACKEND_API_URL":"","ENABLE_MOCK_API":false}\n' > product-runtime-config.json
 
-  helm upgrade --install product-management product-management/deployment \
+  helm upgrade --install product-management deployments/helm/product-management \
     --namespace "$NAMESPACE" \
     --wait --timeout 10m \
     --set product-service.app.image.repository="$IMAGE_PREFIX/product-service" \
@@ -408,7 +408,7 @@ deploy_application() {
 
   printf '{"BACKEND_API_URL":"","ENABLE_MOCK_API":false}\n' > order-runtime-config.json
 
-  helm upgrade --install order-management order-management/deployment \
+  helm upgrade --install order-management deployments/helm/order-management \
     --namespace "$NAMESPACE" \
     --wait --timeout 10m \
     --set order-service.app.image.repository="$IMAGE_PREFIX/order-service" \
@@ -464,7 +464,7 @@ deploy_application() {
     --set orderAdminWebAppApiIngress.serviceName=order-gateway \
     --set orderAdminWebAppApiIngress.servicePortName=http
 
-  helm upgrade --install online-storefront online-storefront/deployment \
+  helm upgrade --install online-storefront deployments/helm/online-storefront \
     --namespace "$NAMESPACE" \
     --wait --timeout 10m \
     --set cart-gateway.app.image.repository="$IMAGE_PREFIX/cart-gateway" \

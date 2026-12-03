@@ -73,7 +73,7 @@ if [[ "${DEPLOY_ONLINE_STOREFRONT:-false}" == "true" ]]; then
   STOREFRONT_GATEWAY_BASE_URL=http://127.0.0.1:18082 \
   STOREFRONT_FUNCTIONAL_TEST_EMAIL=admin@test.com \
   STOREFRONT_FUNCTIONAL_TEST_PASSWORD=password \
-    go test ./online-storefront/backend/app/storefront-gateway/routes \
+    go test ./capabilities/online-storefront/presentation/storefront-gateway/routes \
       -tags integration \
       -run TestDeployedStorefrontGatewayFunctional \
       -v
@@ -89,7 +89,7 @@ if [[ "${DEPLOY_ONLINE_STOREFRONT:-false}" == "true" ]]; then
   STOREFRONT_GATEWAY_BASE_URL=http://127.0.0.1:18082 \
   CART_FUNCTIONAL_TEST_EMAIL=admin@test.com \
   CART_FUNCTIONAL_TEST_PASSWORD=password \
-    go test ./online-storefront/backend/app/cart-gateway/routes \
+    go test ./capabilities/online-storefront/presentation/cart-gateway/routes \
       -tags integration \
       -run TestDeployedCartGatewayFunctional \
       -v
@@ -103,7 +103,7 @@ if [[ "${DEPLOY_USER_MANAGEMENT:-false}" == "true" ]]; then
   GATEWAY_BASE_URL=http://127.0.0.1:18180 \
   FUNCTIONAL_TEST_EMAIL=admin@test.com \
   FUNCTIONAL_TEST_PASSWORD=password \
-    go test ./user-management/backend/app/user-gateway/routes \
+    go test ./capabilities/user-management/presentation/user-gateway/routes \
       -tags integration \
       -run TestDeployedGatewayFunctional \
       -v
@@ -117,7 +117,7 @@ if [[ "${DEPLOY_PRODUCT_MANAGEMENT:-false}" == "true" ]]; then
   PRODUCT_GATEWAY_BASE_URL=http://127.0.0.1:18081 \
   PRODUCT_FUNCTIONAL_TEST_EMAIL=admin@test.com \
   PRODUCT_FUNCTIONAL_TEST_PASSWORD=password \
-    go test ./product-management/backend/app/product-gateway/routes \
+    go test ./capabilities/product-management/presentation/product-gateway/routes \
       -tags integration \
       -run TestDeployedProductGatewayFunctional \
       -v
@@ -131,7 +131,7 @@ if [[ "${DEPLOY_ORDER_MANAGEMENT:-false}" == "true" ]]; then
   ORDER_GATEWAY_BASE_URL=http://127.0.0.1:18085 \
   ORDER_FUNCTIONAL_TEST_EMAIL=admin@test.com \
   ORDER_FUNCTIONAL_TEST_PASSWORD=password \
-    go test ./order-management/backend/app/order-gateway/routes \
+    go test ./capabilities/order-management/presentation/order-gateway/routes \
       -tags integration \
       -run TestDeployedOrderGatewayFunctional \
       -v

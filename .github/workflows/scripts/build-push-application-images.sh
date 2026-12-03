@@ -25,29 +25,29 @@ build_image() {
 if [[ "${BUILD_USER_MANAGEMENT:-false}" == "true" ]]; then
   build_image dockerfile user-service --build-arg APP_NAME=user-service
   build_image dockerfile user-gateway --build-arg APP_NAME=user-gateway
-  build_image user-management/frontend/app/admin-web-app/Dockerfile admin-web-app
+  build_image capabilities/user-management/presentation/admin-web-app/Dockerfile admin-web-app
 fi
 
 if [[ "${BUILD_PRODUCT_MANAGEMENT:-false}" == "true" ]]; then
   build_image dockerfile product-service --build-arg APP_NAME=product-service
   build_image dockerfile product-gateway --build-arg APP_NAME=product-gateway
-  build_image product-management/frontend/app/product-admin-web-app/Dockerfile product-admin-web-app
+  build_image capabilities/product-management/presentation/product-admin-web-app/Dockerfile product-admin-web-app
 fi
 
 if [[ "${BUILD_ORDER_MANAGEMENT:-false}" == "true" ]]; then
   build_image dockerfile order-service --build-arg APP_NAME=order-service
   build_image dockerfile order-gateway --build-arg APP_NAME=order-gateway
-  build_image order-management/frontend/app/order-admin-web-app/Dockerfile order-admin-web-app
+  build_image capabilities/order-management/presentation/order-admin-web-app/Dockerfile order-admin-web-app
 fi
 
 if [[ "${BUILD_ONLINE_STOREFRONT:-false}" == "true" ]]; then
   build_image dockerfile cart-gateway --build-arg APP_NAME=cart-gateway
   build_image dockerfile storefront-gateway --build-arg APP_NAME=storefront-gateway
-  build_image online-storefront/frontend/app/storefront-web-app/Dockerfile storefront-web-app
+  build_image capabilities/online-storefront/presentation/storefront-web-app/Dockerfile storefront-web-app
 fi
 
 if [[ "${BUILD_STORYBOOK:-false}" == "true" ]]; then
-  build_image shared-components/frontend/app/storybook/Dockerfile storybook
+  build_image shared/frontend/app/storybook/Dockerfile storybook
 fi
 
 for attempt in {1..60}; do
