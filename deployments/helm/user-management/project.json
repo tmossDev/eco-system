@@ -1,0 +1,6 @@
+{
+  "name": "user-management-deployment",
+  "root": "deployments/helm/user-management",
+  "projectType": "application",
+  "tags": ["layer:application", "layer:deployment", "scope:user-management", "type:helm"]
+}

@@ -26,16 +26,16 @@ charts depend on those service charts. Build the leaf chart dependencies first,
 then the umbrella chart dependencies:
 
 ```sh
-helm dependency build foundation/postgres/deployment
-helm dependency build foundation/liquibase/deployment
-helm dependency build shared-components/frontend/app/storybook/deployment
-helm dependency build user-management/backend/app/user-service/deployment
-helm dependency build user-management/backend/app/user-gateway/deployment
-helm dependency build user-management/frontend/app/admin-web-app/deployment
+helm dependency build platform/foundation/postgres/deployment
+helm dependency build platform/foundation/liquibase/deployment
+helm dependency build shared/frontend/app/storybook/deployment
+helm dependency build capabilities/user-management/application/user-service/deployment
+helm dependency build capabilities/user-management/presentation/user-gateway/deployment
+helm dependency build capabilities/user-management/presentation/admin-web-app/deployment
 
-helm dependency build foundation/deployment
-helm dependency build shared-components/deployment
-helm dependency build user-management/deployment
+helm dependency build deployments/helm/platform/foundation
+helm dependency build deployments/helm/shared
+helm dependency build deployments/helm/user-management
 ```
 
 This writes packaged chart dependencies into each chart's `charts/` directory.
@@ -47,17 +47,17 @@ Render all umbrella charts into `build/kubernetes/`:
 ```sh
 mkdir -p build/kubernetes
 
-helm template foundation foundation/deployment \
+helm template foundation deployments/helm/platform/foundation \
   --namespace eco-foundation \
   --include-crds \
   --output-dir build/kubernetes
 
-helm template shared-components shared-components/deployment \
+helm template shared-components deployments/helm/shared \
   --namespace abc123def4 \
   --include-crds \
   --output-dir build/kubernetes
 
-helm template user-management user-management/deployment \
+helm template user-management deployments/helm/user-management \
   --namespace abc123def4 \
   --include-crds \
   --output-dir build/kubernetes
@@ -66,9 +66,9 @@ helm template user-management user-management/deployment \
 The rendered Kubernetes resource files are written under:
 
 ```text
-build/kubernetes/foundation/
-build/kubernetes/shared-components/
-build/kubernetes/user-management/
+build/kubernetes/platform/foundation/
+build/kubernetes/shared/
+build/kubernetes/capabilities/user-management/
 ```
 
 ### Render One Combined YAML File
@@ -77,7 +77,7 @@ If you want a single YAML file instead of one file per template, omit
 `--output-dir` and redirect the output:
 
 ```sh
-helm template user-management user-management/deployment \
+helm template user-management deployments/helm/user-management \
   --namespace eco-system \
   --include-crds \
   > build/user-management.yaml
@@ -174,25 +174,25 @@ export APP_PASSWORD=very_secure_password
 Build chart dependencies:
 
 ```sh
-helm dependency build foundation/postgres/deployment
-helm dependency build foundation/liquibase/deployment
-helm dependency build shared-components/frontend/app/storybook/deployment
-helm dependency build user-management/backend/app/user-service/deployment
-helm dependency build user-management/backend/app/user-gateway/deployment
-helm dependency build user-management/frontend/app/admin-web-app/deployment
+helm dependency build platform/foundation/postgres/deployment
+helm dependency build platform/foundation/liquibase/deployment
+helm dependency build shared/frontend/app/storybook/deployment
+helm dependency build capabilities/user-management/application/user-service/deployment
+helm dependency build capabilities/user-management/presentation/user-gateway/deployment
+helm dependency build capabilities/user-management/presentation/admin-web-app/deployment
 
-helm dependency build foundation/deployment
-helm dependency build shared-components/deployment
-helm dependency build user-management/deployment
+helm dependency build deployments/helm/platform/foundation
+helm dependency build deployments/helm/shared
+helm dependency build deployments/helm/user-management
 ```
 
 ### Deploy Foundation Layer
 
 ```sh
 docker build \
-  -f foundation/liquibase/dockerfile \
+  -f platform/foundation/liquibase/dockerfile \
   -t "$IMAGE_PREFIX/liquibase:$IMAGE_TAG" \
-  foundation/liquibase
+  platform/foundation/liquibase
 
 docker image inspect "$IMAGE_PREFIX/liquibase:$IMAGE_TAG" >/dev/null
 
@@ -205,7 +205,7 @@ fi
 
 kubectl create namespace "$FOUNDATION_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 
-helm upgrade --install foundation foundation/deployment \
+helm upgrade --install foundation deployments/helm/platform/foundation \
   --namespace "$FOUNDATION_NAMESPACE" \
   --set postgres.app.env.POSTGRES_DB="${POSTGRES_DB:-ecoDB}" \
   --set liquibase.app.image.repository="$IMAGE_PREFIX/liquibase" \
@@ -257,8 +257,8 @@ command -v go >/dev/null || {
 }
 
 mkdir -p build/bin
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o build/bin/user-service ./user-management/backend/app/user-service/cmd
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o build/bin/user-gateway ./user-management/backend/app/user-gateway/cmd
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o build/bin/user-service ./capabilities/user-management/application/user-service/cmd
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o build/bin/user-gateway ./capabilities/user-management/presentation/user-gateway/cmd
 for binary in build/bin/user-service build/bin/user-gateway; do
   test -x "$binary" || {
     echo "Missing built binary: $binary"
@@ -271,9 +271,9 @@ pnpm --filter admin-web-app build
 pnpm --filter admin-web-app build-storybook
 pnpm --filter storybook build-storybook
 for directory in \
-  user-management/frontend/app/admin-web-app/dist/admin-web-app/browser \
-  user-management/frontend/app/admin-web-app/storybook-static \
-  shared-components/frontend/app/storybook/storybook-static; do
+  capabilities/user-management/presentation/admin-web-app/dist/admin-web-app/browser \
+  capabilities/user-management/presentation/admin-web-app/storybook-static \
+  shared/frontend/app/storybook/storybook-static; do
   test -d "$directory" || {
     echo "Missing frontend build output: $directory"
     exit 1
@@ -293,12 +293,12 @@ docker build \
   .
 
 docker build \
-  -f user-management/frontend/app/admin-web-app/Dockerfile \
+  -f capabilities/user-management/presentation/admin-web-app/Dockerfile \
   -t "$IMAGE_PREFIX/admin-web-app:$IMAGE_TAG" \
   .
 
 docker build \
-  -f shared-components/frontend/app/storybook/Dockerfile \
+  -f shared/frontend/app/storybook/Dockerfile \
   -t "$IMAGE_PREFIX/storybook:$IMAGE_TAG" \
   .
 
@@ -362,13 +362,13 @@ storybook:
             - "$STORYBOOK_HOST"
 EOF
 
-helm upgrade --install shared-components shared-components/deployment \
+helm upgrade --install shared-components deployments/helm/shared \
   --namespace "$NAMESPACE" \
-  --values shared-components/deployment/values-test.yaml \
+  --values deployments/helm/shared/values-test.yaml \
   --values build/deploy/shared-components-values-runtime.yaml
 
 kubectl apply -n "$NAMESPACE" \
-  -f user-management/frontend/app/admin-web-app/deployment/runtime-config.test.yaml
+  -f capabilities/user-management/presentation/admin-web-app/deployment/runtime-config.test.yaml
 
 cat > build/deploy/user-management-values-runtime.yaml <<EOF
 user-service:
@@ -451,9 +451,9 @@ adminWebAppStoriesIngress:
         - "$STORYBOOK_HOST"
 EOF
 
-helm upgrade --install user-management user-management/deployment \
+helm upgrade --install user-management deployments/helm/user-management \
   --namespace "$NAMESPACE" \
-  --values user-management/deployment/values-test.yaml \
+  --values deployments/helm/user-management/values-test.yaml \
   --values build/deploy/user-management-values-runtime.yaml
 ```
 

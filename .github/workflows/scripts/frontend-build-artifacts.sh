@@ -38,16 +38,16 @@ PNPM_CMD="${PNPM_CMD:-corepack pnpm}"
 FRONTEND_ARTIFACT_CACHE="${FRONTEND_ARTIFACT_CACHE:-true}"
 
 declare -A PACKAGE_DIRS=(
-  [admin-web-app]="user-management/frontend/app/admin-web-app"
-  [product-admin-web-app]="product-management/frontend/app/product-admin-web-app"
-  [order-admin-web-app]="order-management/frontend/app/order-admin-web-app"
-  [storefront-web-app]="online-storefront/frontend/app/storefront-web-app"
-  [storybook]="shared-components/frontend/app/storybook"
-  [ds-tokens]="shared-components/frontend/package/design-system/ds/tokens"
-  [ds-button]="shared-components/frontend/package/design-system/ds/button"
-  [ds-icon]="shared-components/frontend/package/design-system/ds/icon"
-  [ds-navigation-bar]="shared-components/frontend/package/design-system/ds/navigation-bar"
-  [ds-login-form]="shared-components/frontend/package/design-system/ds/login-form"
+  [admin-web-app]="capabilities/user-management/presentation/admin-web-app"
+  [product-admin-web-app]="capabilities/product-management/presentation/product-admin-web-app"
+  [order-admin-web-app]="capabilities/order-management/presentation/order-admin-web-app"
+  [storefront-web-app]="capabilities/online-storefront/presentation/storefront-web-app"
+  [storybook]="shared/frontend/app/storybook"
+  [ds-tokens]="shared/frontend/package/design-system/ds/tokens"
+  [ds-button]="shared/frontend/package/design-system/ds/button"
+  [ds-icon]="shared/frontend/package/design-system/ds/icon"
+  [ds-navigation-bar]="shared/frontend/package/design-system/ds/navigation-bar"
+  [ds-login-form]="shared/frontend/package/design-system/ds/login-form"
 )
 
 declare -A BUILD_COMMANDS=(
@@ -64,20 +64,20 @@ declare -A BUILD_COMMANDS=(
 )
 
 declare -A OUTPUTS=(
-  [admin-web-app]="user-management/frontend/app/admin-web-app/dist user-management/frontend/app/admin-web-app/storybook-static"
-  [product-admin-web-app]="product-management/frontend/app/product-admin-web-app/dist product-management/frontend/app/product-admin-web-app/storybook-static"
-  [order-admin-web-app]="order-management/frontend/app/order-admin-web-app/dist order-management/frontend/app/order-admin-web-app/storybook-static"
-  [storefront-web-app]="online-storefront/frontend/app/storefront-web-app/dist"
-  [storybook]="shared-components/frontend/app/storybook/storybook-static"
-  [ds-tokens]="shared-components/frontend/package/design-system/ds/tokens/package.json shared-components/frontend/package/design-system/ds/tokens/style-dictionary.config.json shared-components/frontend/package/design-system/ds/tokens/tokens shared-components/frontend/package/design-system/ds/tokens/src/scss"
-  [ds-button]="shared-components/frontend/package/design-system/dist/button"
-  [ds-icon]="shared-components/frontend/package/design-system/dist/icon"
-  [ds-navigation-bar]="shared-components/frontend/package/design-system/dist/navigation-bar"
-  [ds-login-form]="shared-components/frontend/package/design-system/dist/login-form"
+  [admin-web-app]="capabilities/user-management/presentation/admin-web-app/dist capabilities/user-management/presentation/admin-web-app/storybook-static"
+  [product-admin-web-app]="capabilities/product-management/presentation/product-admin-web-app/dist capabilities/product-management/presentation/product-admin-web-app/storybook-static"
+  [order-admin-web-app]="capabilities/order-management/presentation/order-admin-web-app/dist capabilities/order-management/presentation/order-admin-web-app/storybook-static"
+  [storefront-web-app]="capabilities/online-storefront/presentation/storefront-web-app/dist"
+  [storybook]="shared/frontend/app/storybook/storybook-static"
+  [ds-tokens]="shared/frontend/package/design-system/ds/tokens/package.json shared/frontend/package/design-system/ds/tokens/style-dictionary.config.json shared/frontend/package/design-system/ds/tokens/tokens shared/frontend/package/design-system/ds/tokens/src/scss"
+  [ds-button]="shared/frontend/package/design-system/dist/button"
+  [ds-icon]="shared/frontend/package/design-system/dist/icon"
+  [ds-navigation-bar]="shared/frontend/package/design-system/dist/navigation-bar"
+  [ds-login-form]="shared/frontend/package/design-system/dist/login-form"
 )
 
 declare -A CLEAN_OUTPUTS=(
-  [ds-tokens]="shared-components/frontend/package/design-system/ds/tokens/src/scss/_variables.scss shared-components/frontend/package/design-system/ds/tokens/src/scss/_map.scss shared-components/frontend/package/design-system/ds/tokens/src/scss/_css-variables.scss"
+  [ds-tokens]="shared/frontend/package/design-system/ds/tokens/src/scss/_variables.scss shared/frontend/package/design-system/ds/tokens/src/scss/_map.scss shared/frontend/package/design-system/ds/tokens/src/scss/_css-variables.scss"
 )
 
 start_nexus_tunnel() {
@@ -145,22 +145,22 @@ artifact_hash() {
 
   case "$artifact" in
     admin-web-app|product-admin-web-app|order-admin-web-app|storybook)
-      paths+=(shared-components/frontend/package/design-system)
+      paths+=(shared/frontend/package/design-system)
       ;;
   esac
 
   case "$artifact" in
     admin-web-app|product-admin-web-app|order-admin-web-app)
       paths+=(
-        shared-components/frontend/package/admin-features
-        shared-components/frontend/package/auth-features
+        shared/frontend/package/admin-features
+        shared/frontend/package/auth-features
       )
       ;;
   esac
 
   case "$artifact" in
     ds-button|ds-navigation-bar|ds-login-form)
-      paths+=(shared-components/frontend/package/design-system/ds/tokens)
+      paths+=(shared/frontend/package/design-system/ds/tokens)
       ;;
   esac
 

@@ -1,0 +1,6 @@
+dependencies:
+- name: app
+  repository: file://../../../../../deployments/charts/app
+  version: 0.1.0
+digest: sha256:b08e9f6339d824d8311907513b52a608f67eaa50a36ef02bc16de447f07d7f7d
+generated: "2026-12-03T19:00:28.329043405+01:00"

@@ -1,0 +1,16 @@
+apiVersion: v2
+name: product-management
+description: Product management deployment chart
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: product-service
+    version: 0.1.1
+    repository: file://../../../capabilities/product-management/application/product-service/deployment
+  - name: product-gateway
+    version: 0.1.1
+    repository: file://../../../capabilities/product-management/presentation/product-gateway/deployment
+  - name: product-admin-web-app
+    version: 0.1.0
+    repository: file://../../../capabilities/product-management/presentation/product-admin-web-app/deployment

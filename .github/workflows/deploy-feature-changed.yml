@@ -80,12 +80,12 @@ jobs:
           if [[ "$DEPLOYMENT_MODE" == "standard" || "$DEPLOYMENT_MODE" == "main" ]]; then
             # Check if foundation layer files changed since previous commit
             if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-              if ! git diff --quiet HEAD~1 HEAD -- foundation/ >/dev/null 2>&1; then
+              if ! git diff --quiet HEAD~1 HEAD -- platform/foundation/ >/dev/null 2>&1; then
                 FOUNDATION_CHANGED=true
               fi
             else
               # On initial commit, treat foundation files as changed if any exist
-              if git ls-tree -r --name-only HEAD | grep -q '^foundation/'; then
+              if git ls-tree -r --name-only HEAD | grep -q '^platform/foundation/'; then
                 FOUNDATION_CHANGED=true
               fi
             fi
@@ -95,7 +95,7 @@ jobs:
             if ! git show-ref --quiet "refs/remotes/origin/$BASE_REF"; then
               git fetch origin "$BASE_REF":"refs/remotes/origin/$BASE_REF"
             fi
-            if ! git diff --quiet origin/"$BASE_REF" HEAD -- foundation/ >/dev/null 2>&1; then
+            if ! git diff --quiet origin/"$BASE_REF" HEAD -- platform/foundation/ >/dev/null 2>&1; then
               FOUNDATION_CHANGED=true
             fi
           fi
@@ -112,11 +112,11 @@ jobs:
 
           if [[ "$DEPLOYMENT_MODE" == "standard" || "$DEPLOYMENT_MODE" == "main" ]]; then
             if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-              if ! git diff --quiet HEAD~1 HEAD -- ci-cd/ >/dev/null 2>&1; then
+              if ! git diff --quiet HEAD~1 HEAD -- platform/ci-cd/ >/dev/null 2>&1; then
                 CI_CD_CHANGED=true
               fi
             else
-              if git ls-tree -r --name-only HEAD | grep -q '^ci-cd/'; then
+              if git ls-tree -r --name-only HEAD | grep -q '^platform/ci-cd/'; then
                 CI_CD_CHANGED=true
               fi
             fi
@@ -125,7 +125,7 @@ jobs:
             if ! git show-ref --quiet "refs/remotes/origin/$BASE_REF"; then
               git fetch origin "$BASE_REF":"refs/remotes/origin/$BASE_REF"
             fi
-            if ! git diff --quiet origin/"$BASE_REF" HEAD -- ci-cd/ >/dev/null 2>&1; then
+            if ! git diff --quiet origin/"$BASE_REF" HEAD -- platform/ci-cd/ >/dev/null 2>&1; then
               CI_CD_CHANGED=true
             fi
           fi
@@ -170,7 +170,7 @@ jobs:
             PRODUCT_MANAGEMENT_CHANGED="$(.github/workflows/scripts/nx-affected-tag.sh scope:product-management "$BASE_REF")"
             ORDER_MANAGEMENT_CHANGED="$(.github/workflows/scripts/nx-affected-tag.sh scope:order-management "$BASE_REF")"
             ONLINE_STOREFRONT_CHANGED="$(.github/workflows/scripts/nx-affected-tag.sh scope:online-storefront "$BASE_REF")"
-            STORYBOOK_CHANGED="$(.github/workflows/scripts/nx-affected-tag.sh scope:shared-components "$BASE_REF")"
+            STORYBOOK_CHANGED="$(.github/workflows/scripts/nx-affected-tag.sh scope:shared "$BASE_REF")"
           fi
 
           {
@@ -433,13 +433,13 @@ jobs:
       - name: Build Helm dependencies
         shell: bash
         run: |
-          helm dependency build ci-cd/nexus/deployment
-          helm dependency build ci-cd/deployment
+          helm dependency build platform/ci-cd/nexus/deployment
+          helm dependency build deployments/helm/platform/ci-cd
 
       - name: Deploy Nexus
         shell: bash
         run: |
-          helm upgrade --install ci-cd ci-cd/deployment \
+          helm upgrade --install ci-cd deployments/helm/platform/ci-cd \
             --namespace "$CI_CD_NAMESPACE" \
             --wait \
             --set nexus.app.service.ports[0].name=http \
@@ -783,9 +783,9 @@ jobs:
         shell: bash
         run: |
           docker build \
-            -f foundation/liquibase/dockerfile \
+            -f platform/foundation/liquibase/dockerfile \
             -t "$IMAGE_PREFIX/liquibase:$IMAGE_TAG" \
-            foundation/liquibase
+            platform/foundation/liquibase
 
       - name: Push liquibase image to Nexus
         shell: bash
@@ -884,10 +884,10 @@ jobs:
       - name: Build Helm dependencies
         shell: bash
         run: |
-          helm dependency build foundation/postgres/deployment
-          helm dependency build foundation/liquibase/deployment
-          helm dependency build foundation/minio/deployment
-          helm dependency build foundation/deployment
+          helm dependency build platform/foundation/postgres/deployment
+          helm dependency build platform/foundation/liquibase/deployment
+          helm dependency build platform/foundation/minio/deployment
+          helm dependency build deployments/helm/platform/foundation
 
       - name: Deploy foundation services
         shell: bash
@@ -901,7 +901,7 @@ jobs:
             exit 1
           fi
 
-          helm upgrade --install foundation foundation/deployment \
+          helm upgrade --install foundation deployments/helm/platform/foundation \
             --namespace "$FOUNDATION_NAMESPACE" \
             --wait --wait-for-jobs \
             --set postgres.app.env.POSTGRES_DB="$POSTGRES_DB" \
@@ -1006,14 +1006,14 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           path: |
-            user-management/frontend/app/admin-web-app/dist
-            user-management/frontend/app/admin-web-app/storybook-static
-            product-management/frontend/app/product-admin-web-app/dist
-            product-management/frontend/app/product-admin-web-app/storybook-static
-            order-management/frontend/app/order-admin-web-app/dist
-            order-management/frontend/app/order-admin-web-app/storybook-static
-            online-storefront/frontend/app/storefront-web-app/dist
-            shared-components/frontend/app/storybook/storybook-static
+            capabilities/user-management/presentation/admin-web-app/dist
+            capabilities/user-management/presentation/admin-web-app/storybook-static
+            capabilities/product-management/presentation/product-admin-web-app/dist
+            capabilities/product-management/presentation/product-admin-web-app/storybook-static
+            capabilities/order-management/presentation/order-admin-web-app/dist
+            capabilities/order-management/presentation/order-admin-web-app/storybook-static
+            capabilities/online-storefront/presentation/storefront-web-app/dist
+            shared/frontend/app/storybook/storybook-static
 
   build_backend:
     name: Build backend binaries
@@ -1329,39 +1329,39 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${{ needs.prepare.outputs.deploy_storybook }}" == "true" ]]; then
-            helm dependency build shared-components/frontend/app/storybook/deployment
-            helm dependency build shared-components/deployment
+            helm dependency build shared/frontend/app/storybook/deployment
+            helm dependency build deployments/helm/shared
           fi
           if [[ "${{ needs.prepare.outputs.deploy_user_management }}" == "true" ]]; then
-            helm dependency build user-management/backend/app/user-service/deployment
-            helm dependency build user-management/backend/app/user-gateway/deployment
-            helm dependency build user-management/frontend/app/admin-web-app/deployment
-            helm dependency build user-management/deployment
+            helm dependency build capabilities/user-management/application/user-service/deployment
+            helm dependency build capabilities/user-management/presentation/user-gateway/deployment
+            helm dependency build capabilities/user-management/presentation/admin-web-app/deployment
+            helm dependency build deployments/helm/user-management
           fi
           if [[ "${{ needs.prepare.outputs.deploy_product_management }}" == "true" ]]; then
-            helm dependency build product-management/backend/app/product-service/deployment
-            helm dependency build product-management/backend/app/product-gateway/deployment
-            helm dependency build product-management/frontend/app/product-admin-web-app/deployment
-            helm dependency build product-management/deployment
+            helm dependency build capabilities/product-management/application/product-service/deployment
+            helm dependency build capabilities/product-management/presentation/product-gateway/deployment
+            helm dependency build capabilities/product-management/presentation/product-admin-web-app/deployment
+            helm dependency build deployments/helm/product-management
           fi
           if [[ "${{ needs.prepare.outputs.deploy_order_management }}" == "true" ]]; then
-            helm dependency build order-management/backend/app/order-service/deployment
-            helm dependency build order-management/backend/app/order-gateway/deployment
-            helm dependency build order-management/frontend/app/order-admin-web-app/deployment
-            helm dependency build order-management/deployment
+            helm dependency build capabilities/order-management/application/order-service/deployment
+            helm dependency build capabilities/order-management/presentation/order-gateway/deployment
+            helm dependency build capabilities/order-management/presentation/order-admin-web-app/deployment
+            helm dependency build deployments/helm/order-management
           fi
           if [[ "${{ needs.prepare.outputs.deploy_online_storefront }}" == "true" ]]; then
-            helm dependency build online-storefront/backend/app/cart-gateway/deployment
-            helm dependency build online-storefront/backend/app/storefront-gateway/deployment
-            helm dependency build online-storefront/frontend/app/storefront-web-app/deployment
-            helm dependency build online-storefront/deployment
+            helm dependency build capabilities/online-storefront/presentation/cart-gateway/deployment
+            helm dependency build capabilities/online-storefront/presentation/storefront-gateway/deployment
+            helm dependency build capabilities/online-storefront/presentation/storefront-web-app/deployment
+            helm dependency build deployments/helm/online-storefront
           fi
 
       - name: Deploy shared-components storybook
         if: needs.prepare.outputs.deploy_storybook == 'true'
         shell: bash
         run: |
-          helm upgrade --install shared-components shared-components/deployment \
+          helm upgrade --install shared-components deployments/helm/shared \
             --namespace "$NAMESPACE" \
             --set storybook.app.image.repository="$IMAGE_PREFIX/storybook" \
             --set storybook.app.image.tag="$STORYBOOK_IMAGE_TAG" \
@@ -1379,7 +1379,7 @@ jobs:
         run: |
           printf '{"BACKEND_API_URL":"%s","ENABLE_MOCK_API":false}\n' "$BACKEND_API_URL" > runtime-config.json
 
-          helm upgrade --install user-management user-management/deployment \
+          helm upgrade --install user-management deployments/helm/user-management \
             --namespace "$NAMESPACE" \
             --set user-service.app.image.repository="$IMAGE_PREFIX/user-service" \
             --set user-service.app.image.tag="$USER_MANAGEMENT_IMAGE_TAG" \
@@ -1465,7 +1465,7 @@ jobs:
         run: |
           printf '{"BACKEND_API_URL":"%s","ENABLE_MOCK_API":false}\n' "$PRODUCT_BACKEND_API_URL" > product-runtime-config.json
 
-          helm upgrade --install product-management product-management/deployment \
+          helm upgrade --install product-management deployments/helm/product-management \
             --namespace "$NAMESPACE" \
             --set product-service.app.image.repository="$IMAGE_PREFIX/product-service" \
             --set product-service.app.image.tag="$PRODUCT_MANAGEMENT_IMAGE_TAG" \
@@ -1533,7 +1533,7 @@ jobs:
         run: |
           printf '{"BACKEND_API_URL":"%s","ENABLE_MOCK_API":false}\n' "$ORDER_BACKEND_API_URL" > order-runtime-config.json
 
-          helm upgrade --install order-management order-management/deployment \
+          helm upgrade --install order-management deployments/helm/order-management \
             --namespace "$NAMESPACE" \
             --set order-service.app.image.repository="$IMAGE_PREFIX/order-service" \
             --set order-service.app.image.tag="$ORDER_MANAGEMENT_IMAGE_TAG" \
@@ -1622,7 +1622,7 @@ jobs:
         if: needs.prepare.outputs.deploy_online_storefront == 'true'
         shell: bash
         run: |
-          helm upgrade --install online-storefront online-storefront/deployment \
+          helm upgrade --install online-storefront deployments/helm/online-storefront \
             --namespace "$NAMESPACE" \
             --set cart-gateway.app.image.repository="$IMAGE_PREFIX/cart-gateway" \
             --set cart-gateway.app.image.tag="$ONLINE_STOREFRONT_IMAGE_TAG" \

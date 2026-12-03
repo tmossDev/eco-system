@@ -1,11 +1,11 @@
 packages:
-  - "user-management/frontend/app/*"
-  - "product-management/frontend/app/*"
-  - "order-management/frontend/app/*"
-  - "online-storefront/frontend/app/*"
-  - "shared-components/frontend/package/*"
-  - "shared-components/frontend/package/design-system/ds/*"
-  - "shared-components/frontend/app/*"
+  - "capabilities/user-management/presentation/*"
+  - "capabilities/product-management/presentation/*"
+  - "capabilities/order-management/presentation/*"
+  - "capabilities/online-storefront/presentation/*"
+  - "shared/frontend/package/*"
+  - "shared/frontend/package/design-system/ds/*"
+  - "shared/frontend/app/*"
 
 allowBuilds:
   "@parcel/watcher": true
@@ -42,7 +42,7 @@ overrides:
   "undici@7": "7.30.2"
   uuid: "11.1.1"
   webpack-dev-server: "5.2.7"
-  websocket-driver: "0.8.1"
+  websocket-driver: "0.8.2"
   terser: "5.51.4"
   ws: "8.23.0"
 

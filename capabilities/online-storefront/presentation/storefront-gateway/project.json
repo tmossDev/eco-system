@@ -1,0 +1,11 @@
+{
+  "name": "storefront-gateway",
+  "root": "capabilities/online-storefront/presentation/storefront-gateway",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "command": "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o build/bin/storefront-gateway ./capabilities/online-storefront/presentation/storefront-gateway/cmd"
+    }
+  },
+  "tags": ["layer:application", "layer:backend", "scope:online-storefront", "type:gateway"]
+}

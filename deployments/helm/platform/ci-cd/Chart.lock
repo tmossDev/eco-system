@@ -1,0 +1,6 @@
+dependencies:
+- name: nexus
+  repository: file://../../../../platform/ci-cd/nexus/deployment
+  version: 0.1.0
+digest: sha256:d8ee59ca7e10f012dd3d28f31e03ff14df7620d5089ebc0f3e1d0b374411386b
+generated: "2026-12-03T18:33:16.481759009+01:00"

@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "pnpm -r dev",
     "build": "corepack pnpm -r --if-present build",
+    "test": "go test ./... && corepack pnpm run test:frontend",
+    "test:go": "go test ./...",
+    "test:frontend": "corepack pnpm -r --if-present test --watch=false",
     "nx": "nx",
     "affected:build": "nx affected --target=build",
     "projects:application": "nx show projects --projects tag:layer:application",
     "projects:frontend": "nx show projects --projects tag:layer:frontend",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "check:architecture": "bash scripts/check-architecture.sh"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,6 @@
+{
+  "name": "shared-components-deployment",
+  "root": "deployments/helm/shared",
+  "projectType": "application",
+  "tags": ["layer:application", "layer:deployment", "scope:shared", "type:helm"]
+}

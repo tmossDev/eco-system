@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        SERVICE_PATH: ./user-management/backend/app/user-service
+        SERVICE_PATH: ./capabilities/user-management/application/user-service
     ports:
       - "8081:8080"
 
@@ -13,6 +13,6 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        SERVICE_PATH: ./user-management/backend/app/user-gateway
+        SERVICE_PATH: ./capabilities/user-management/presentation/user-gateway
     ports:
       - "8080:8080"
