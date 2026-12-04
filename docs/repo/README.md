@@ -1,6 +1,7 @@
 # Eco System
 
-See [CHANGELOG.md](CHANGELOG.md) for the project change log.
+See [CHANGELOG.md](../../CHANGELOG.md) for the current release history or
+[CHANGELOG-v1.md](../../CHANGELOG-v1.md) for previous `1.x` releases.
 
 ## Render Kubernetes Resources From Helm
 
